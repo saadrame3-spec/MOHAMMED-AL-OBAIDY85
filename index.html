@@ -557,7 +557,7 @@
  font-family:'Cairo',sans-serif!important;font-size:12px!important;line-height:1.5!important;font-weight:800!important;
 }
 </style>
-</head>
+<style>#cardBox5{position:relative;justify-content:center!important;text-align:center!important}#cardBox5>div:first-child{width:100%;text-align:center}#cardBox5>div:first-child>div{justify-content:center!important}#editManualCanceledBtn{position:absolute;top:4px;left:4px}#cardBox5>div:last-child{position:absolute;right:5px;bottom:5px}</style></head>
 <body class="min-h-screen flex flex-col justify-between theme-dark font-size-md" id="appBody">
 
     <!-- Header -->
@@ -804,7 +804,7 @@
                         <option id="optExpiredContract" value="expired">العقود المنتهية تاريخها فقط</option>
                         <option id="optCanceledContract" value="canceled">العقود المفسوخة فقط</option>
                         <option value="rented_only">الشقق المستأجرة فقط</option>
-                        <option value="keys_received">الشقق المستلمة للمفاتيح فقط</option>
+                        <option value="keys_received">الشقق المستلمة للمفاتيح فقط</option><option value="receipt_yes" class="receipt-option">المستلمين محضر الاستلام</option><option value="receipt_no" class="receipt-option">غير المستلمين محضر الاستلام</option>
                     </select>
                 </div>
             </div>
@@ -1240,6 +1240,7 @@
                         <input type="text" id="addOwnerPhone3" placeholder="هاتف 3" class="bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white">
                     </div>
 
+                    <div class="bg-slate-900/60 border border-amber-500/30 rounded-lg p-3 space-y-2"><b class="text-amber-300">محضر الاستلام</b><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><select id="receiptStatus" onchange="royalReceiptToggle()" class="bg-slate-800 rounded p-2"><option value="">غير محدد</option><option value="yes">موجود</option><option value="no">غير موجود</option></select><input id="receiptSequence" placeholder="تسلسل محضر الاستلام" class="bg-slate-800 rounded p-2"><input id="receiptDate" type="date" class="bg-slate-800 rounded p-2"></div></div>
                     <div id="ownerCommissionFields" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 bg-blue-950/20 p-3 rounded-lg border border-blue-500/20">
                         <div><label class="text-xs text-blue-300 block mb-1">عمولة المالك (د.ع)</label><input type="text" id="addOwnerCommission" oninput="formatCurrencyInput(this)" placeholder="مبلغ عمولة المالك" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-xs text-white"></div>
                     </div>
@@ -2428,6 +2429,7 @@ db.ref('units').once('value', (snapshot) => {
                 }
             });
 
+            document.querySelectorAll('.receipt-option').forEach(o=>o.hidden=!['admin','maintenance','services'].includes(role));
             const optActiveMaint = document.getElementById('optActiveMaint');
             const optExpiredMaint = document.getElementById('optExpiredMaint');
             const optExpiredContract = document.getElementById('optExpiredContract');
@@ -2538,6 +2540,8 @@ db.ref('units').once('value', (snapshot) => {
                 if (qUnit && !unitCode.includes(qUnit) && !simpleCode.includes(qUnit) && !type.includes(qUnit) && !b.includes(qUnit) && !a.includes(qUnit)) return false;
 
                 const maintStatus = getMaintenanceStatusInfo(item.handoverDate).status;
+                if (contractFilter === 'receipt_yes' && item.receiptStatus !== 'yes') return false;
+                if (contractFilter === 'receipt_no' && item.receiptStatus === 'yes') return false;
                 if (contractFilter === 'active_maintenance') {
                     if (maintStatus !== 'active') return false;
                 } else if (contractFilter === 'expired_maintenance') {
@@ -2558,7 +2562,7 @@ db.ref('units').once('value', (snapshot) => {
                     const contractNoStr = String(item.contractNo || '').toLowerCase();
                     const ownerResNames = (item.ownerResidents || []).map(r => String(r.name || '').toLowerCase()).join(' ');
                     const tenantResNames = (item.tenantResidents || []).map(r => String(r.name || '').toLowerCase()).join(' ');
-                    const archiveNames = (item.archiveCanceledTenants || []).map(ar => `${ar.tenant} ${ar.contractNo || ''}`).join(' ').toLowerCase();
+                    const archiveNames = "";
 
                     const allNames = `${ownerName} ${tenantName} ${contractNoStr} ${ownerResNames} ${tenantResNames} ${archiveNames}`;
                     if (!allNames.includes(qName)) return false;
@@ -2582,8 +2586,7 @@ db.ref('units').once('value', (snapshot) => {
                         ...(item.ownerPhones || []), 
                         ...(item.tenantPhones || []),
                         ...(item.ownerResidents || []).map(r => r.phone),
-                        ...(item.tenantResidents || []).map(r => r.phone),
-                        ...(item.archiveCanceledTenants || []).map(ar => ar.phones || [])
+                        ...(item.tenantResidents || []).map(r => r.phone)
                     ].flat().join(' ');
                     if (!allPhones.includes(qPhone)) return false;
                 }
@@ -2787,6 +2790,7 @@ db.ref('units').once('value', (snapshot) => {
                         ${royalKeySummary(item)}
                         ${(canViewRentalFinance() && item.ownerCommission !== undefined && item.ownerCommission !== '') ? `<div class="text-xs text-blue-300 font-bold bg-blue-950/30 border border-blue-500/20 rounded-lg px-2 py-1 w-fit">عمولة المالك: ${esc(displayFinanceAmount(item.ownerCommission))}</div>` : ''}
                         ${ownerDetailsHtml}
+                        ${royalReceiptSummary(item)}
                     </div>
                 `;
 
@@ -2936,69 +2940,22 @@ db.ref('units').once('value', (snapshot) => {
             }
         }
 
-        function archiveCurrentTenant() {
-            if (!hasFullPermission()) return;
-            const tenantName = document.getElementById('addTenant').value.trim();
-            if (!tenantName) { alert("لا يوجد مستأجر حالي ليتم أرشفته!"); return; }
-
-            if (confirm(`هل تريد أرشفة العقد للمستأجر (${tenantName})؟`)) {
-                const editId = document.getElementById('editUnitId').value;
-                const archivedRecord = {
-                    tenant: tenantName,
-                    phones: [document.getElementById('addTenantPhone1').value, document.getElementById('addTenantPhone2').value, document.getElementById('addTenantPhone3').value].filter(Boolean),
-                    contractNo: document.getElementById('addContractNo').value,
-                    leaseStart: document.getElementById('addLeaseStart').value,
-                    leaseEnd: document.getElementById('addLeaseEnd').value,
-                    rentIQD: document.getElementById('addRentIQD').value,
-                    rentUSD: document.getElementById('addRentUSD').value,
-                    ownerCommission: document.getElementById('addOwnerCommission').value.replace(/[^0-9]/g, ''),
-                    tenantCommission: document.getElementById('addTenantCommission').value.replace(/[^0-9]/g, ''),
-                    rentPaymentIntervalMonths: getRentPaymentIntervalMonths(),
-                tenantDeposit: document.getElementById('addTenantDeposit').value.trim(),
-                    tenantCars: (() => {
-                        const currentUnit = unitsData.find(u => u.id === Number(document.getElementById('editUnitId').value));
-                        return (currentUnit?.tenantCars || []).map(car => ({ ...car }));
-                    })(),
-                    archiveDate: localDateISO()
-                };
-
-                if (editId) {
-                    const item = unitsData.find(u => u.id === Number(editId));
-                    if (item) {
-                        if (!item.archiveCanceledTenants) item.archiveCanceledTenants = [];
-                        item.archiveCanceledTenants.push(archivedRecord);
-                        if (!item.financeArchive) item.financeArchive = [];
-                        item.financeArchive.push({
-                            tenant: archivedRecord.tenant,
-                            ownerCommission: archivedRecord.ownerCommission,
-                            tenantCommission: archivedRecord.tenantCommission,
-                            tenantDeposit: archivedRecord.tenantDeposit,
-                            tenantDepositLabel: archivedRecord.tenantDeposit,
-                            archiveDate: archivedRecord.archiveDate
-                        });
-                        item.ownerCommission = '';
-                        item.tenantCommission = '';
-                        item.tenantDeposit = '';
-                        item.rentPaymentIntervalMonths = '';
-                    }
-                }
-
-                document.getElementById('addOwnerCommission').value = '';
-                document.getElementById('addTenant').value = '';
-                document.getElementById('addContractNo').value = '';
-                document.getElementById('addLeaseStart').value = '';
-                document.getElementById('addLeaseEnd').value = '';
-                document.getElementById('addRentIQD').value = '';
-                document.getElementById('addRentUSD').value = '';
-                document.getElementById('addTenantCommission').value = '';
-                document.getElementById('addTenantDeposit').value = '';
-                document.getElementById('addRentPaymentInterval').value = '';
-                document.getElementById('addRentPaymentCustomMonths').value = '';
-                document.getElementById('addRentPaymentCustomWrapper').classList.add('hidden');
-                alert("تمت أرشفة العقد بنجاح، وتم تصفير عمولة المالك وعمولة المستأجر والتأمينات مع الاحتفاظ بجميع المبالغ ضمن الإجماليات المؤرشفة.");
-            }
+        let pendingTenantArchive = null;
+        function archiveCurrentTenant(){
+            if(!hasFullPermission())return;
+            const val=id=>document.getElementById(id).value;
+            if(!val('addTenant').trim() || !document.getElementById('addIsCanceled').checked){alert('يجب تحديد عقد مفسوخ أولاً');return;}
+            if(!confirm('أرشفة العقد وتفريغ معلومات المستأجر عند حفظ الوحدة؟'))return;
+            const rows=(id,fields)=>Array.from(document.querySelectorAll('#'+id+' > div')).map(row=>Object.fromEntries(Object.entries(fields).map(([k,c])=>[k,row.querySelector(c)?.value||''])));
+            pendingTenantArchive={tenant:val('addTenant'),phones:[1,2,3].map(n=>val('addTenantPhone'+n)),contractNo:val('addContractNo'),leaseStart:val('addLeaseStart'),leaseEnd:val('addLeaseEnd'),rentIQD:val('addRentIQD'),rentUSD:val('addRentUSD'),ownerCommission:val('addOwnerCommission'),tenantCommission:val('addTenantCommission'),tenantDeposit:val('addTenantDeposit'),rentPaymentIntervalMonths:getRentPaymentIntervalMonths(),tenantIsResident:document.getElementById('addTenantIsResident').checked,tenantResidents:rows('tenantResidentsContainer',{name:'.res-name',relation:'.res-relation',phone:'.res-phone'}),tenantCars:rows('tenantCarsContainer',{type:'.car-type',color:'.car-color',number:'.car-num',barcode:'.car-barcode'}),tenantAuth:rows('tenantAuthContainer',{name:'.auth-name',type:'.auth-type',startDate:'.auth-start-date',expiryDate:'.auth-expiry-date',carType:'.auth-car-type',carColor:'.auth-car-color',carNum:'.auth-car-num'}),archiveDate:localDateISO()};
+            for(const id of ['addTenant','addTenantPhone1','addTenantPhone2','addTenantPhone3','addContractNo','addLeaseStart','addLeaseEnd','addRentIQD','addRentUSD','addOwnerCommission','addTenantCommission','addTenantDeposit','addRentPaymentInterval','addRentPaymentCustomMonths'])document.getElementById(id).value='';
+            for(const id of ['tenantResidentsContainer','tenantCarsContainer','tenantAuthContainer'])document.getElementById(id).innerHTML='';
+            for(const id of ['addTenantIsResident','addIsCanceled'])document.getElementById(id).checked=false;
+            document.getElementById('addRentPaymentCustomWrapper').classList.add('hidden');alert('تم تجهيز الأرشفة. اضغط حفظ لتأكيدها.');
         }
 
+        function royalReceiptToggle(){const enabled=document.getElementById('receiptStatus').value==='yes'; for(const id of ['receiptSequence','receiptDate']) document.getElementById(id).disabled=!enabled;}
+        function royalReceiptSummary(u){if(!['admin','services','maintenance'].includes(currentRole))return '';return `<div class="text-xs border border-amber-500/30 rounded p-2 text-amber-300">محضر الاستلام: ${u.receiptStatus==='yes'?'موجود':u.receiptStatus==='no'?'غير موجود':'غير محدد'}${u.receiptStatus==='yes'?`<div>التسلسل: ${esc(u.receiptSequence||'—')}</div><div>التاريخ: ${esc(u.receiptDate||'—')}</div>`:''}</div>`;}
         function getRentPaymentIntervalMonths() {
             const select = document.getElementById('addRentPaymentInterval');
             const value = select.value === 'custom' ? document.getElementById('addRentPaymentCustomMonths').value : select.value;
@@ -3025,7 +2982,9 @@ db.ref('units').once('value', (snapshot) => {
             document.getElementById('addFloor').value = editData ? editData.floor : '';
             document.getElementById('addApartment').value = editData ? editData.apartment : '';
             document.getElementById('addOwner').value = editData ? editData.owner : '';
+            pendingTenantArchive=null;
             document.getElementById('addHandoverDate').value = editData ? editData.handoverDate || '' : '';
+            for(const k of ['receiptStatus','receiptSequence','receiptDate']) document.getElementById(k).value=editData?.[k]||''; royalReceiptToggle();
             royalRenderKeyRows(editData?.keyDeliveries || []);
             document.getElementById('addOwnerIsResident').checked = editData ? !!editData.ownerIsResident : false;
             document.getElementById('addOwnerPhone1').value = editData && editData.ownerPhones ? editData.ownerPhones[0] || '' : '';
@@ -3102,6 +3061,7 @@ db.ref('units').once('value', (snapshot) => {
                 apartment: document.getElementById('addApartment').value,
                 owner: document.getElementById('addOwner').value,
                 handoverDate: document.getElementById('addHandoverDate').value,
+                receiptStatus: document.getElementById('receiptStatus').value, receiptSequence: document.getElementById('receiptSequence').value, receiptDate: document.getElementById('receiptDate').value,
                 keyDeliveries: royalCollectKeyRows(),
                 ownerIsResident: document.getElementById('addOwnerIsResident').checked,
                 ownerPhones: [document.getElementById('addOwnerPhone1').value, document.getElementById('addOwnerPhone2').value, document.getElementById('addOwnerPhone3').value],
@@ -3141,6 +3101,17 @@ db.ref('units').once('value', (snapshot) => {
                 notes: document.getElementById('addNotes').value || "لا توجد ملاحظات."
             };
 
+            if(pendingTenantArchive){
+                const ar={...pendingTenantArchive};
+                if(previousUnitForFinance?.canceledFinance){Object.assign(ar,previousUnitForFinance.canceledFinance);}
+                else {unitPayload.financeArchive=[...unitPayload.financeArchive,{tenant:ar.tenant,ownerCommission:ar.ownerCommission,tenantCommission:ar.tenantCommission,tenantDeposit:ar.tenantDeposit,archiveDate:ar.archiveDate}];}
+                unitPayload.archiveCanceledTenants=[...existingArchive,ar];unitPayload.canceledFinance=null;
+            }
+            if(unitPayload.isCanceled && unitPayload.tenant && !unitPayload.canceledFinance){
+                const amounts={ownerCommission:unitPayload.ownerCommission,tenantCommission:unitPayload.tenantCommission,tenantDeposit:unitPayload.tenantDeposit};
+                unitPayload.canceledFinance=amounts;unitPayload.financeArchive=[...unitPayload.financeArchive,{tenant:unitPayload.tenant,...amounts,archiveDate:localDateISO()}];
+                Object.assign(unitPayload,{ownerCommission:'',tenantCommission:'',tenantDeposit:''});
+            }
             if (editId) {
                 const idx = unitsData.findIndex(u => u.id === Number(editId));
                 if (idx !== -1) unitsData[idx] = unitPayload;
@@ -3189,15 +3160,17 @@ db.ref('units').once('value', (snapshot) => {
                     <h4 class="font-bold text-blue-400 text-base">مالك الوحدة: ${esc(item.owner)}</h4>
                     <p class="text-xs text-slate-300">الهواتف: ${esc((item.ownerPhones || []).filter(Boolean).join(' - ')) || 'لا توجد'}</p>
                     ${royalKeySummary(item)}
+                    ${royalReceiptSummary(item)}
                     ${canViewRentalFinance() ? `<p class="text-sm text-blue-300 font-bold">عمولة المالك: ${esc(displayFinanceAmount(item.ownerCommission))}</p>` : ''}
                 </div>
                 <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/60 space-y-2">
                     <h4 class="font-bold text-emerald-400 text-base">المستأجر الحالي: ${esc(item.tenant) || 'شاغرة'}</h4>
                     ${(canViewRentPayment() && rentPaymentLabel(item.rentPaymentIntervalMonths)) ? `<p class="text-sm text-emerald-300 font-bold">آلية دفع الإيجار: ${esc(rentPaymentLabel(item.rentPaymentIntervalMonths))}</p>` : ''}
                     ${canViewRentalFinance() ? `<p class="text-sm text-emerald-300 font-bold">عمولة المستأجر: ${esc(displayFinanceAmount(item.tenantCommission))}</p><p class="text-sm text-amber-300 font-bold">التأمينات: ${esc(displayFinanceAmount(item.tenantDeposit))}</p>` : ''}
-                    ${canViewRentalFinance() && (item.financeArchive||[]).length ? `<div class="mt-2 border-t border-slate-700 pt-2"><b class="text-amber-300">مبالغ العقود المؤرشفة</b>${(item.financeArchive||[]).map(a=>`<p class="text-xs text-slate-300">${esc(a.tenant||'مستأجر سابق')} — عمولة: ${Number(a.tenantCommission||0).toLocaleString('en-US')} د.ع — تأمينات: ${esc(displayFinanceAmount(a.tenantDepositLabel ?? a.tenantDeposit))}</p>`).join('')}</div>` : ''}
+                    ${currentRole==='admin' && (item.financeArchive||[]).length ? `<div class="mt-2 border-t border-slate-700 pt-2"><b class="text-amber-300">مبالغ العقود المؤرشفة</b>${(item.financeArchive||[]).map(a=>`<p class="text-xs text-slate-300">${esc(a.tenant||'مستأجر سابق')} — عمولة: ${Number(a.tenantCommission||0).toLocaleString('en-US')} د.ع — تأمينات: ${esc(displayFinanceAmount(a.tenantDepositLabel ?? a.tenantDeposit))}</p>`).join('')}</div>` : ''}
                 </div>
             `;
+            if(currentRole==='admin' && (item.archiveCanceledTenants||[]).length){document.getElementById('modalContent').insertAdjacentHTML('beforeend',`<details class="border border-amber-500/30 rounded p-3"><summary>أرشيف العقود المفسوخة</summary>${item.archiveCanceledTenants.map(a=>`<details class="p-2"><summary>${esc(a.tenant)} — ${esc(a.contractNo||'')}</summary><pre class="whitespace-pre-wrap text-xs">${esc(JSON.stringify(a,null,2))}</pre></details>`).join('')}</details>`);}
             document.getElementById('detailModal').classList.remove('hidden');
         }
 
@@ -3354,7 +3327,7 @@ db.ref('units').once('value', (snapshot) => {
                 "الشقة": u.apartment,
                 "المالك": u.owner,
                 "هاتف المالك": (u.ownerPhones || []).filter(Boolean).join(" - "),
-                "تاريخ الاستلام": u.handoverDate || "",
+                "تاريخ الاستلام": u.handoverDate || "", "محضر الاستلام": u.receiptStatus==='yes'?'موجود':u.receiptStatus==='no'?'غير موجود':'', "تسلسل محضر الاستلام":u.receiptSequence||"", "تاريخ محضر الاستلام":u.receiptDate||"",
                 "المستأجر": u.tenant || "",
                 "هاتف المستأجر": (u.tenantPhones || []).filter(Boolean).join(" - "),
                 "رقم العقد": u.contractNo || "",
@@ -3371,7 +3344,7 @@ db.ref('units').once('value', (snapshot) => {
         }
 
         function downloadExcelTemplate() {
-            const sampleData = [{ "العمارة": "R1", "نوع الشقة": "A2", "الطابق": "G", "الشقة": "1", "المالك": "أحمد عبد الله", "هاتف المالك": "07701112233", "تاريخ الاستلام": "2025-01-01", "المستأجر": "حسين علي", "هاتف المستأجر": "07709998877", "رقم العقد": "RC-9901", "بداية العقد": "2025-01-01", "نهاية العقد": "2026-01-01", "الإيجار بالدينار": "600,000", "الإيجار بالدولار": "", "ملاحظات": "" }];
+            const sampleData = [{ "العمارة": "R1", "نوع الشقة": "A2", "الطابق": "G", "الشقة": "1", "المالك": "أحمد عبد الله", "هاتف المالك": "07701112233", "تاريخ الاستلام": "2025-01-01", "محضر الاستلام":"موجود", "تسلسل محضر الاستلام":"125", "تاريخ محضر الاستلام":"2025-01-01", "المستأجر": "حسين علي", "هاتف المستأجر": "07709998877", "رقم العقد": "RC-9901", "بداية العقد": "2025-01-01", "نهاية العقد": "2026-01-01", "الإيجار بالدينار": "600,000", "الإيجار بالدولار": "", "ملاحظات": "" }];
             const worksheet = XLSX.utils.json_to_sheet(sampleData);
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, worksheet, "نموذج الوحدات");
@@ -3387,7 +3360,7 @@ db.ref('units').once('value', (snapshot) => {
                 "الشقة": "apartment",
                 "المالك": "owner",
                 "هاتف المالك": "ownerPhone",
-                "تاريخ الاستلام": "handoverDate",
+                "تاريخ الاستلام": "handoverDate", "محضر الاستلام":"receiptStatus", "تسلسل محضر الاستلام":"receiptSequence", "تاريخ محضر الاستلام":"receiptDate",
                 "المستأجر": "tenant",
                 "هاتف المستأجر": "tenantPhone",
                 "رقم العقد": "contractNo",
@@ -3449,7 +3422,7 @@ db.ref('units').once('value', (snapshot) => {
                             id: Date.now() + idx,
                             building, apartmentType, floor, apartment,
                             owner: txt(row.owner) || 'بدون اسم',
-                            handoverDate: normalizeExcelDate(row.handoverDate),
+                            handoverDate: normalizeExcelDate(row.handoverDate), receiptStatus:txt(row.receiptStatus)==='موجود'?'yes':txt(row.receiptStatus)==='غير موجود'?'no':'',receiptSequence:txt(row.receiptSequence),receiptDate:normalizeExcelDate(row.receiptDate),
                             ownerIsResident: false,
                             ownerPhones: phones(row.ownerPhone),
                             ownerResidents: [], ownerCars: [], ownerAuth: [],
