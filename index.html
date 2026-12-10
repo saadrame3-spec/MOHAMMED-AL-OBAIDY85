@@ -566,6 +566,14 @@
 #statCard5Title,#statCanceledContracts{width:100%!important;text-align:center!important;margin-inline:0!important}
 #editManualCanceledBtn{position:absolute!important;top:4px!important;left:4px!important}#cardBox5Icon{position:absolute!important;bottom:5px!important;right:5px!important;width:auto!important;margin:0!important}
 #appBody .royal-block-section{background:#991b1b!important;color:#fff!important;border-color:#ef4444!important}#appBody .royal-block-section :is(span,div,p,h4,i,b,strong){color:#fff!important}#appBody .royal-block-section mark{color:#111!important}#appBody .royal-block-section .royal-block-notice{display:block;font-size:12px;font-weight:800;margin-top:5px;white-space:normal}#appBody .royal-block-reason{display:block;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+</style><style id="royalDec10">
+.royal-header-logo{width:81px;height:81px}@media(max-width:640px){.royal-header-logo{width:70px;height:70px}}
+#appBody #statsContainer>#cardBox5{gap:3px!important}#appBody #statsContainer>#cardBox5>div:first-child{gap:0!important}#appBody #statsContainer>#cardBox5>div:last-child{position:static!important;width:100%!important;text-align:center!important;margin:0!important}#statCard5Title{display:block!important}#appBody #statsContainer>[data-royal-stat="off"],#appBody #statsGridWrapper[data-royal-stat="off"]{display:none!important}#appBody #statsContainer>[data-royal-stat="on"]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important}#appBody #statsContainer[data-royal-layout]{grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr))!important}#appBody #searchGridContainer>[data-search-hidden]{display:none!important}
+.royal-person-row{display:flex;align-items:flex-start;gap:7px}.royal-person-info{min-width:0;flex:1}.royal-photo{position:relative;flex:0 0 60px;width:60px;height:70px}.royal-photo-main{width:60px;height:70px;border:1px dashed #94a3b8;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:9px;line-height:1.2}.royal-photo-main img{width:100%;height:100%;object-fit:contain}.royal-photo-tools{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;background:#111827cc;color:white}.royal-photo-tools button{padding:2px 5px;font-size:11px}
+</style><style id="royalOrderStyle">
+#royalOrderTools{display:none;gap:8px;justify-content:flex-end;margin-bottom:6px}#appBody.role-admin #royalOrderTools{display:flex}#royalOrderTools button{padding:5px 10px;border:1px solid #64748b;border-radius:7px;font-size:12px}#royalOrderTools button[aria-pressed=true]{background:#1d4ed8;color:white}
+#appBody.role-admin #statsContainer[data-royal-layout]{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:7px!important}#appBody.role-admin #statsContainer[data-royal-layout]>[id^=cardBox],#appBody.role-admin #rentalFinanceSummary>label{min-height:88px!important;padding:7px!important;min-width:0!important;box-sizing:border-box}#appBody.role-admin #rentalFinanceSummary>label>span{font-size:11px!important}#appBody.role-admin #rentalFinanceSummary>label>input{font-size:19px!important}#appBody #rentalFinanceSummary.hidden{display:none!important}#appBody #rentalFinanceSummary:not(.hidden){display:contents!important}#statsContainer.royal-ordering [draggable=true]{cursor:grab;outline:1px dashed #d4af37}#statsContainer .royal-drop-target{outline:2px solid #38bdf8!important}#statsContainer .royal-dragging{opacity:.45}#rentalFinanceSummary>div{order:1000}#carMiniChart{order:1001}
+@media(max-width:1023px){#appBody.role-admin #statsContainer[data-royal-layout]{grid-template-columns:repeat(4,minmax(0,1fr))!important}}@media(max-width:640px){#appBody.role-admin #statsContainer[data-royal-layout]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></head>
 <body class="min-h-screen flex flex-col justify-between theme-dark font-size-md" id="appBody">
 
@@ -642,7 +650,7 @@
 
         <!-- Dashboard: totals first, compact adjacent charts underneath -->
         <div id="dashboardTopLayout" class="flex flex-col gap-3 items-stretch">
-            <div id="statsGridWrapper" class="w-full">
+            <div id="statsGridWrapper" class="w-full"><div id="royalOrderTools"><button type="button" id="royalOrderToggle" aria-pressed="false" onclick="royalToggleOrder()">↔ ترتيب الإجماليات</button><button type="button" onclick="royalResetOrder()">إعادة الترتيب الافتراضي</button></div>
                 <div id="statsContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5">
                     <div id="cardBox1" class="glass-panel px-3 py-2.5 rounded-xl border border-sky-500/20 flex items-center justify-between">
                         <div>
@@ -672,6 +680,7 @@
                     </div>
 
                     <div id="carMiniChart" class="hidden col-span-full glass-panel rounded-xl p-3 border border-blue-500/20"><h4 class="text-xs font-bold text-sky-300 mb-2">السيارات حسب العمارة</h4><div id="carMiniBars" class="flex gap-3 items-end overflow-x-auto min-h-24"></div></div>
+                    <div id="cardBoxAuth" class="glass-panel px-3 py-2.5 rounded-xl border border-indigo-500/20"><div><h2 class="text-[11px] font-bold text-indigo-400">إجمالي المخوّلين</h2><h3 id="statTotalAuth" class="font-black text-white">0</h3></div><div class="bg-indigo-500/10 p-1.5 rounded-lg text-indigo-400 text-xs"><i class="fa-solid fa-user-check"></i></div></div>
                     <div id="cardBox4" class="glass-panel px-3 py-2.5 rounded-xl border border-teal-500/20 flex items-center justify-between">
                         <div>
                             <h2 id="statCard4Title" class="text-[11px] font-bold text-teal-400 leading-tight">العقود السارية</h2>
@@ -752,7 +761,7 @@
             <div id="chartsColumnContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 items-start">
                 <div id="chartSectionContainer" class="hidden glass-panel p-2 rounded-xl border border-slate-700/60 shadow-md">
                     <div class="flex justify-between items-center mb-1.5 pb-1 border-b border-slate-800">
-                        <h3 class="text-[11px] font-bold text-sky-300 flex items-center gap-1"><i class="fa-solid fa-chart-pie"></i> المستأجرة حسب النوع</h3>
+                        <h3 class="text-[11px] font-bold text-sky-300 flex items-center gap-1"><i class="fa-solid fa-chart-pie"></i> المستأجرة حسب مساحة الوحدة السكنية</h3>
                     </div>
                     <div class="w-full h-[105px] relative">
                         <canvas id="apartmentsTypeChart"></canvas>
@@ -813,7 +822,7 @@
                         <option id="optExpiredMaint" value="expired_maintenance">الوحدات السكنية المنتهية صيانتها</option>
                         <option id="optExpiredContract" value="expired">العقود المنتهية تاريخها فقط</option>
                         <option id="optCanceledContract" value="canceled">العقود المفسوخة فقط</option>
-                        <option value="rented_only">الشقق المستأجرة فقط</option>
+                        <option value="blocked_only">الممنوعون من الدخول إلى المجمع</option><option value="rented_only">الشقق المستأجرة فقط</option>
                         <option value="keys_received">الشقق المستلمة للمفاتيح فقط</option><option value="receipt_yes" class="receipt-option">المستلمين محضر الاستلام</option><option value="receipt_no" class="receipt-option">غير المستلمين محضر الاستلام</option>
                     </select>
                 </div>
@@ -1133,7 +1142,7 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700 space-y-2"><h4 class="font-bold text-amber-300">صلاحيات البحث والفلترة</h4><select id="royalSearchUser" onchange="royalSearchChoices()" class="w-full bg-slate-900 p-2 rounded text-white"><option value="maintenance">الصيانة</option><option value="services">الخدمات</option><option value="morning">الشفت الصباحي</option><option value="evening">الشفت المسائي</option><option value="night">الشفت الليلي</option></select><div id="royalSearchChoices" class="grid gap-2 text-sm"></div><button type="button" onclick="royalSaveSearch()" class="bg-blue-600 rounded px-3 py-2 text-white">حفظ صلاحيات البحث لهذا المستخدم</button></div><div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700 space-y-2"><h4 class="font-bold text-amber-300 text-sm">إخفاء العمارات حسب المستخدم</h4><p class="text-xs text-slate-400">اختر الحساب وحدد العمارات التي لا تريد إظهارها له.</p><select id="buildingPermissionUser" onchange="renderBuildingPermissionChoices()" class="w-full bg-slate-900 p-2 rounded-lg text-white text-sm"><option value="maintenance">الصيانة</option><option value="services">الخدمات</option><option value="morning">الشفت الصباحي</option><option value="evening">الشفت المسائي</option><option value="night">الشفت الليلي</option></select><div id="buildingPermissionChoices" class="flex flex-wrap gap-3 text-sm"></div><button type="button" onclick="saveBuildingPermissionChoices()" class="bg-amber-600 px-3 py-2 rounded-lg text-white text-xs font-bold">حفظ العمارات المخفية لهذا المستخدم</button></div>
+                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700 space-y-2"><h4 class="font-bold text-amber-300">صلاحيات البحث والفلترة</h4><select id="royalSearchUser" onchange="royalSearchChoices();royalExtraChoices()" class="w-full bg-slate-900 p-2 rounded text-white"><option value="maintenance">الصيانة</option><option value="services">الخدمات</option><option value="morning">الشفت الصباحي</option><option value="evening">الشفت المسائي</option><option value="night">الشفت الليلي</option></select><div id="royalSearchChoices" class="grid gap-2 text-sm"></div><button type="button" onclick="royalSaveSearch()" class="bg-blue-600 rounded px-3 py-2 text-white">حفظ صلاحيات البحث لهذا المستخدم</button><div id="royalExtraChoices" class="space-y-3"></div><button type="button" onclick="royalSaveExtra()" class="bg-indigo-700 rounded px-3 py-2 text-white">حفظ صلاحيات الصور والفلاتر والإجماليات</button></div><div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700 space-y-2"><h4 class="font-bold text-amber-300 text-sm">إخفاء العمارات حسب المستخدم</h4><p class="text-xs text-slate-400">اختر الحساب وحدد العمارات التي لا تريد إظهارها له.</p><select id="buildingPermissionUser" onchange="renderBuildingPermissionChoices()" class="w-full bg-slate-900 p-2 rounded-lg text-white text-sm"><option value="maintenance">الصيانة</option><option value="services">الخدمات</option><option value="morning">الشفت الصباحي</option><option value="evening">الشفت المسائي</option><option value="night">الشفت الليلي</option></select><div id="buildingPermissionChoices" class="flex flex-wrap gap-3 text-sm"></div><button type="button" onclick="saveBuildingPermissionChoices()" class="bg-amber-600 px-3 py-2 rounded-lg text-white text-xs font-bold">حفظ العمارات المخفية لهذا المستخدم</button></div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('adminSettingsModal')" class="bg-slate-800 text-slate-300 px-4 py-2.5 rounded-xl text-xs font-semibold">إلغاء</button>
                     <button type="button" onclick="saveAdminSettingsChanges()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl text-xs font-bold">حفظ واعتماد التغييرات</button>
@@ -1771,6 +1780,7 @@ db.ref('units').once('value', (snapshot) => {
 
             renderBuildingPermissionChoices();
             royalSearchChoices();
+            royalExtraChoices();
             document.getElementById('adminSettingsModal').classList.remove('hidden');
         }
 
@@ -2280,6 +2290,7 @@ db.ref('units').once('value', (snapshot) => {
                 document.getElementById('cardBoxUpcomingLeases').style.display = 'flex';
                 document.getElementById('statsContainer').className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2";
             }
+            royalApplyTotals();
         }
 
         const CHART_COLORS = ['#38bdf8', '#34d399', '#fbbf24', '#a78bfa'];
@@ -2546,6 +2557,7 @@ function royalBlockedName(item,person,name){if(!royalIsBlocked(item,person))retu
         function filterData() {
             if (!currentRole) return;
             royalApplySearch();
+            royalApplyFilters();
             updateGlobalStatistics();
 
             const qUnit = document.getElementById('searchUnit').value.trim().toLowerCase();
@@ -2559,6 +2571,7 @@ function royalBlockedName(item,person,name){if(!royalIsBlocked(item,person))retu
             const buildingFilter = document.getElementById('royalBuildingSearch').value;
 
             const filtered = royalVisibleUnits().filter(item => {
+                if(contractFilter === "blocked_only" && (currentRole!=="admin" || !(royalIsBlocked(item,"owner")||royalIsBlocked(item,"tenant"))))return false;
                 if(buildingFilter && String(item.building).trim()!==buildingFilter)return false;
                 const b = String(item.building || '').toLowerCase();
                 const type = String(item.apartmentType || '').toLowerCase();
@@ -2922,8 +2935,8 @@ function royalBlockedName(item,person,name){if(!royalIsBlocked(item,person))retu
                                 ` : ''}
                             </div>
                         </td>
-                        <td class="p-4 text-base align-top ${royalBlockClass(item,'owner')}">${ownerSectionContent}</td>
-                        <td class="p-4 text-base align-top ${royalBlockClass(item,'tenant')}">${tenantContent}</td>
+                        <td class="p-4 text-base align-top ${royalBlockClass(item,'owner')}"><div class="royal-person-row">${royalPhoto(item,"owner")}<div class="royal-person-info">${ownerSectionContent}</div></div></td>
+                        <td class="p-4 text-base align-top ${royalBlockClass(item,'tenant')}"><div class="royal-person-row">${royalPhoto(item,"tenant")}<div class="royal-person-info">${tenantContent}</div></div></td>
                         <td class="p-4 text-center whitespace-nowrap align-top">${actionsButtons}</td>
                     </tr>
                 `;
@@ -3142,6 +3155,7 @@ function royalBlockedName(item,person,name){if(!royalIsBlocked(item,person))retu
                 notes: document.getElementById('addNotes').value || "لا توجد ملاحظات."
             };
 
+            for(const person of ["owner","tenant"]){if(String(previousUnitForFinance?.[person]||"").trim()!==String(unitPayload[person]||"").trim() || (person==="tenant" && pendingTenantArchive)) unitPayload[person+"Photo"]=null;}
             if(pendingTenantArchive){
                 const ar={...pendingTenantArchive};
                 if(previousUnitForFinance?.canceledFinance){Object.assign(ar,previousUnitForFinance.canceledFinance);}
@@ -3604,5 +3618,38 @@ window.addEventListener('scroll',()=>document.getElementById('backToTopRoyal')?.
  <div class="overflow-auto max-h-[65vh] border border-slate-700 rounded-lg"><table id="royalReportTable" class="w-full text-xs text-right border-collapse"></table></div>
  </div>
 </div>
-</body>
+<dialog id="royalPhotoDialog" style="background:#111827;color:white;border:1px solid #64748b;border-radius:12px;padding:12px;max-width:90vw"><button onclick="this.parentElement.close();this.parentElement.querySelector('img').removeAttribute('src')">إغلاق ×</button><img alt="صورة شخصية" style="max-width:80vw;max-height:75vh;object-fit:contain"></dialog><script>
+function royalExtra(user=currentUserKey){return systemConfig.extraVisibility?.[user]||{};}
+function royalStatFields(){return [...document.querySelectorAll('#statsContainer>[id^="cardBox"]')].map(e=>[e.id,e.querySelector('h2').textContent.trim()]);}
+function royalFilterFields(){return [...document.getElementById('filterContractStatus').options].filter(o=>!['all','blocked_only'].includes(o.value)).map(o=>[o.value,o.textContent.trim()]);}
+function royalDefaultStat(user,id){return user==='maintenance'?['cardBox1','cardBoxMaintActive','cardBoxMaintExpired'].includes(id):['morning','evening','night'].includes(user)?['cardBox1','cardBox3'].includes(id):id!=='cardBoxAuth';}
+function royalDefaultFilter(user,id){const a=royalSearchAllowed(user);return id.startsWith('receipt_')?a.includes('receipt'):a.includes('filterContractStatus')&&!(user==='maintenance'&&['expired','canceled'].includes(id))&&!(user==='services'&&['active_maintenance','expired_maintenance'].includes(id));}
+function royalExtraChoices(){if(currentRole!=='admin')return;const user=document.getElementById('royalSearchUser').value,c=royalExtra(user);const group=(title,key,fields,def)=>`<div><h4 class="font-bold text-amber-300">${title}</h4>${fields.map(([id,label])=>`<label class="flex gap-2 items-center"><input type="checkbox" data-extra="${key}" value="${id}" ${(c[key]?.[id]??def(user,id))?'checked':''}>${esc(label)}</label>`).join('')}</div>`;document.getElementById('royalExtraChoices').innerHTML=group('صلاحيات الصور','photos',[['owner','صورة المالك'],['tenant','صورة المستأجر']],()=>false)+group('خيارات القائمة المنسدلة','filters',royalFilterFields(),royalDefaultFilter)+group('صلاحيات الإجماليات','stats',royalStatFields(),royalDefaultStat);}
+async function royalSaveExtra(){if(currentRole!=='admin'||currentUserKey!=='admin')return;const user=document.getElementById('royalSearchUser').value,v={photos:{},filters:{},stats:{}};document.querySelectorAll('#royalExtraChoices input').forEach(e=>v[e.dataset.extra][e.value]=e.checked);try{await db.ref('systemConfig/extraVisibility/'+user).set(v);alert('تم حفظ الصلاحيات');}catch(e){alert('تعذر حفظ الصلاحيات');}}
+function royalApplyFilters(){const select=document.getElementById('filterContractStatus'),admin=currentRole==='admin',c=royalExtra();for(const o of select.options){const show=o.value==='all'||admin||(o.value!=='blocked_only'&&(c.filters?.[o.value]??royalDefaultFilter(currentUserKey,o.value)));o.hidden=!show;o.disabled=!show;}const show=admin||[...select.options].some(o=>o.value!=='all'&&!o.disabled);select.parentElement.toggleAttribute('data-search-hidden',!show);select.parentElement.classList.toggle('hidden',!show);select.parentElement.style.display=show?'':'none';select.disabled=!show;if(!show||select.selectedOptions[0]?.disabled)select.value='all';}
+function royalApplyTotals(){const c=royalExtra(),admin=currentRole==='admin';let count=0;for(const [id] of royalStatFields()){const show=admin||(c.stats?.[id]??royalDefaultStat(currentUserKey,id));document.getElementById(id).dataset.royalStat=show?'on':'off';if(show)count++;}document.getElementById('statsGridWrapper').dataset.royalStat=count?'on':'off';document.getElementById('statsContainer').dataset.royalLayout='';document.getElementById('statTotalAuth').textContent=royalVisibleUnits().reduce((n,u)=>n+['ownerAuth','tenantAuth'].reduce((m,k)=>m+(Array.isArray(u[k])?u[k].filter(a=>a?.name&&(!a.expiryDate||a.expiryDate>localDateISO())).length:0),0),0);}
+function royalPhoto(item,person){const admin=currentRole==='admin'&&currentUserKey==='admin';if(!String(item[person]||'').trim()||(!admin&&!royalExtra().photos?.[person]))return '';const id=Number(item.id),photo=item[person+'Photo'],valid=typeof photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo);return `<div class="royal-photo"><button type="button" class="royal-photo-main" ${valid?`onclick="royalViewPhoto(${id},'${person}')"`:admin?`onclick="royalPickPhoto(${id},'${person}')"`:'disabled'}>${valid?`<img src="${photo}" alt="صورة شخصية">`:`<i class="fa-solid ${admin?'fa-image':'fa-user'} text-lg"></i>${admin?'إضافة صورة':''}`}</button>${admin&&valid?`<div class="royal-photo-tools"><button title="استبدال" onclick="royalPickPhoto(${id},'${person}')"><i class="fa-solid fa-pen"></i></button><button title="حذف" onclick="royalDeletePhoto(${id},'${person}')"><i class="fa-solid fa-trash"></i></button></div>`:''}</div>`;}
+function royalViewPhoto(id,person){if(currentRole!=='admin'&&!royalExtra().photos?.[person])return;const u=unitsData[royalUnitIndex(id)];if(!u||!royalCanSeeUnit(u))return;const d=document.getElementById('royalPhotoDialog');d.querySelector('img').src=u[person+'Photo'];d.showModal();}
+function royalPickPhoto(id,person){if(currentRole!=='admin'||currentUserKey!=='admin')return;const u=unitsData[royalUnitIndex(id)];if(!u?.[person])return;const name=u[person],input=document.createElement('input');input.type='file';input.accept='image/jpeg,image/png,image/webp';input.onchange=async()=>{try{const f=input.files[0];if(!f)return;if(f.size>20*1024*1024)throw Error('حجم الصورة كبير');const bitmap=await createImageBitmap(f),scale=Math.min(1,480/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();await royalWritePhoto(id,person,name,canvas.toDataURL('image/jpeg',.78));}catch(e){alert('تعذر إضافة الصورة: '+e.message);}};input.click();}
+function royalDeletePhoto(id,person){if(currentRole!=='admin'||currentUserKey!=='admin'||!confirm('هل تريد حذف الصورة الشخصية؟'))return;const u=unitsData[royalUnitIndex(id)];if(u)royalWritePhoto(id,person,u[person],null).catch(e=>alert(e.message));}
+async function royalWritePhoto(id,person,name,photo){if(currentRole!=='admin'||currentUserKey!=='admin'||!['owner','tenant'].includes(person))return;const index=royalUnitIndex(id);if(index<0)return;const r=await db.ref('units/'+index).transaction(u=>{if(!u||Number(u.id)!==id||u[person]!==name)return;return {...u,[person+'Photo']:photo};},undefined,false);if(!r.committed)throw Error('تغير سجل الوحدة، أعد المحاولة');const i=royalUnitIndex(id);if(i>=0)unitsData[i]=r.snapshot.val();filterData();}
+</script><script>
+const royalOrderGrid=document.getElementById('statsContainer');
+const royalOrderCards=[...royalOrderGrid.querySelectorAll(':scope > [id^="cardBox"], #rentalFinanceSummary > label')];
+const royalOrderId=e=>e.id||e.querySelector('input').id;
+const royalOrderDefault=royalOrderCards.map(royalOrderId);
+let royalOrderCurrent=royalOrderDefault.slice(),royalOrderMode=false,royalOrderDrag=null,royalOrderSaving=false;
+function royalOrderAdmin(){return currentRole==='admin'&&currentUserKey==='admin';}
+function royalOrderNormalize(v){const a=Array.isArray(v)?v:[];return [...new Set([...a.filter(x=>royalOrderDefault.includes(x)),...royalOrderDefault])];}
+function royalOrderApply(v){royalOrderCurrent=royalOrderNormalize(v);royalOrderCards.forEach(e=>e.style.order=royalOrderCurrent.indexOf(royalOrderId(e)));}
+function royalOrderRefresh(){if(!royalOrderAdmin())royalOrderMode=false;royalOrderGrid.classList.toggle('royal-ordering',royalOrderMode);document.getElementById('royalOrderToggle').setAttribute('aria-pressed',String(royalOrderMode));document.getElementById('royalOrderToggle').textContent=royalOrderMode?'✓ إنهاء الترتيب':'↔ ترتيب الإجماليات';royalOrderCards.forEach(e=>e.draggable=royalOrderMode);}
+function royalToggleOrder(){if(!royalOrderAdmin())return;royalOrderMode=!royalOrderMode;royalOrderRefresh();}
+const royalOrderRef=db.ref('dashboardTotalsOrder');
+royalOrderRef.on('value',snap=>royalOrderApply(snap.val()),()=>{});
+async function royalOrderSave(next){if(!royalOrderAdmin()||royalOrderSaving)return;const old=royalOrderCurrent.slice();royalOrderSaving=true;royalOrderApply(next);try{await royalOrderRef.set(next);}catch(e){royalOrderApply(old);alert('تعذر حفظ ترتيب الإجماليات');}finally{royalOrderSaving=false;}}
+function royalResetOrder(){if(royalOrderAdmin()&&confirm('إعادة ترتيب الإجماليات إلى الوضع الافتراضي؟'))royalOrderSave(royalOrderDefault.slice());}
+function royalOrderClear(){royalOrderCards.forEach(e=>e.classList.remove('royal-drop-target','royal-dragging'));royalOrderDrag=null;}
+royalOrderCards.forEach(e=>{e.addEventListener('dragstart',ev=>{if(!royalOrderMode||!royalOrderAdmin()||royalOrderSaving||ev.target.closest('input,button')){ev.preventDefault();return;}royalOrderDrag=e;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',royalOrderId(e));e.classList.add('royal-dragging');});e.addEventListener('dragover',ev=>{if(!royalOrderDrag||!royalOrderMode||e===royalOrderDrag)return;ev.preventDefault();ev.dataTransfer.dropEffect='move';e.classList.add('royal-drop-target');});e.addEventListener('dragleave',()=>e.classList.remove('royal-drop-target'));e.addEventListener('drop',ev=>{if(!royalOrderDrag||!royalOrderAdmin()||!royalOrderMode)return;ev.preventDefault();const from=royalOrderId(royalOrderDrag),to=royalOrderId(e);const next=royalOrderCurrent.slice(),i=next.indexOf(from),j=next.indexOf(to);royalOrderClear();if(i!==j){next.splice(i,1);next.splice(j,0,from);royalOrderSave(next);}});e.addEventListener('dragend',royalOrderClear);});
+new MutationObserver(royalOrderRefresh).observe(document.body,{attributes:true,attributeFilter:['class']});royalOrderRefresh();royalOrderApply(royalOrderDefault);
+</script></body>
 </html>
